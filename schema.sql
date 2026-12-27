@@ -98,9 +98,9 @@ GROUP BY r.id;
 
 INSERT INTO moderators (name) VALUES ('Site moderator');
 INSERT INTO restaurants (name, cuisine, area, is_sample) VALUES
-  ('Ludhiana Burrito', 'Indian', 'Sector 32', false),
-  ('Sample Dhaba', 'North Indian', 'Sample area', true),
-  ('Sample Dosa Corner', 'South Indian', 'Sample area', true);
+  ('Ludhiana Burrito', 'Indian, Burritos and wraps', 'MP Nagar, Bhopal', false),
+  ('Sample Dhaba', 'North Indian, Thali', 'New Market, Bhopal', true),
+  ('Sample Dosa Corner', 'South Indian, Dosa', 'Arera Colony, Bhopal', true);
 
 -- The app's own user can read and write rows, but cannot change tables or
 -- edit the moderation history. Create it first: CREATE ROLE zomato_app LOGIN PASSWORD '...';

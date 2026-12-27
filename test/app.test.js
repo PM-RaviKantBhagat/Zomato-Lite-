@@ -164,6 +164,17 @@ test('a moderator can add, change and hide a food spot', async () => {
   assert.match(await (await get('/moderate', { cookie: session })).text(), /New Place/);
 });
 
+test('pages show cuisine, location, review date and time in India, and named sort choices', async () => {
+  await send('/api/reviews', review({ restaurantId: 3 }));
+  const page = await (await get('/restaurant/3?sort=highest')).text();
+  assert.match(page, /South Indian, Dosa/);
+  assert.match(page, /Arera Colony, Bhopal/);
+  const [, iso, shown] = page.match(/<time datetime="([^"]+)">([^<]+)<\/time>/);
+  const india = new Date(Date.parse(iso) + 19800000);
+  assert.match(shown, new RegExp(`^${india.getUTCDate()} \\w+ ${india.getUTCFullYear()}, ${india.getUTCHours() % 12 || 12}:${String(india.getUTCMinutes()).padStart(2, '0')}\\s[ap]m$`));
+  assert.match(page, /aria-current="true">Highest rated/);
+});
+
 test('unknown pages give 404 with a way back', async () => {
   for (const path of ['/restaurant/999', '/review/999', '/report/99999', '/nothing', '/restaurant/99999999999']) {
     const response = await get(path);
