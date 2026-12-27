@@ -8,7 +8,7 @@ Food spot ratings and reviews that open on 2G. Pages are finished HTML with no s
 - `lib/rules.js`: input checks, word checks and limits that need no database
 - `lib/data.js`: every database read and write
 - `lib/pages.js`: the HTML and styles
-- `lib/art.js`: every drawing, the shop colours, and the sky that follows India time
+- `lib/art.js`: every drawing
 - `public/baloo2.woff2`: Baloo 2 lettering, cut down to basic letters. Its licence is beside it
 - `schema.sql`: the Neon Postgres tables
 

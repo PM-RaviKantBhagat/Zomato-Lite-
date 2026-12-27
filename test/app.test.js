@@ -9,7 +9,6 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 Object.assign(process.env, { APP_SECRET: 'test-secret', MODERATOR_CODE: 'test-code', CRON_SECRET: 'test-cron' });
 const { handle } = await import('../api/index.js');
 const { closePool } = await import('../lib/data.js');
-const { skyAt } = await import('../lib/art.js');
 const { reasonToCheck } = await import('../lib/rules.js');
 after(closePool);
 
@@ -74,11 +73,11 @@ test('limits: 15 a day for a visitor, repeats, and 20 an hour for a network', as
   assert.equal(crowd.filter((r) => r.status === 201).length, 20);
 });
 
-test('the list quotes the newest visible review, and a tapped star is kept in the form', async () => {
+test('the newest visible review comes first, and a tapped star is kept in the form', async () => {
   await send('/api/reviews', review({ restaurantId: 3, comment: 'Fresh <b>paratha</b>', displayName: 'Meena' }));
   await send('/api/reviews', review({ restaurantId: 3, comment: 'asdf' }));
-  const list = await (await get('/')).text();
-  assert.match(list, /Fresh &#60;b&#62;paratha/);
+  const list = await (await get('/restaurant/3')).text();
+  assert.match(list, /<\/nav><article class="rev">.{0,60}<p class="x">Fresh &#60;b&#62;paratha/);
   assert.match(list, /Meena/);
   assert.ok(!list.includes('asdf'));
   assert.match(await (await get('/review/3?rating=4')).text(), /value="4" checked/);
@@ -199,7 +198,3 @@ test('every first visit is under 30 KB with the font and full-length reviews, an
   }
 });
 
-test('the sky follows India time', () => {
-  const at = (time) => skyAt(new Date(`2026-12-27T${time}:00+05:30`));
-  assert.deepEqual(['04:59', '05:00', '10:00', '17:00', '19:00'].map(at), ['night', 'morning', 'day', 'evening', 'night']);
-});
