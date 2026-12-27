@@ -4,7 +4,7 @@ import * as page from '../lib/pages.js';
 import { AppError, checkReport, checkRestaurant, checkReview, checkSort, keyedHash, newToken, parseId, sameSecret } from '../lib/rules.js';
 
 const SECURITY = {
-  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'referrer-policy': 'same-origin',
   'x-content-type-options': 'nosniff',
   'cache-control': 'private, no-cache',

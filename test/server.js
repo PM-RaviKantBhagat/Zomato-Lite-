@@ -1,9 +1,11 @@
 // Runs the site on this computer: node test/server.js
 import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
 import { handle } from '../api/index.js';
 
 export function start(port = 3000) {
   const server = createServer(async (req, res) => {
+    if (req.url === '/baloo2.woff2') return res.end(await readFile(new URL('../public/baloo2.woff2', import.meta.url)));
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const headers = new Headers(req.headers);

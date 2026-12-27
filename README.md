@@ -2,12 +2,14 @@
 
 Live at https://zomato-lite-2g.vercel.app
 
-Food spot ratings and reviews that open on 2G. Pages are finished HTML with no scripts, fonts or image files, and each one is under 30 KB.
+Food spot ratings and reviews that open on 2G. Pages are finished HTML with no scripts or image files. A first visit, with the one small font, is under 30 KB.
 
 - `api/index.js`: every page and API call
 - `lib/rules.js`: input checks, word checks and limits that need no database
 - `lib/data.js`: every database read and write
 - `lib/pages.js`: the HTML and styles
+- `lib/art.js`: every drawing, the shop colours, and the sky that follows India time
+- `public/baloo2.woff2`: Baloo 2 lettering, cut down to basic letters. Its licence is beside it
 - `schema.sql`: the Neon Postgres tables
 
 ## Settings

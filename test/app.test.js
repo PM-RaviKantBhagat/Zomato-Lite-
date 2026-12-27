@@ -1,6 +1,7 @@
 // Needs an empty database with schema.sql loaded, in TEST_DATABASE_URL.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { randomUUID } from 'node:crypto';
 
@@ -8,6 +9,7 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 Object.assign(process.env, { APP_SECRET: 'test-secret', MODERATOR_CODE: 'test-code', CRON_SECRET: 'test-cron' });
 const { handle } = await import('../api/index.js');
 const { closePool } = await import('../lib/data.js');
+const { skyAt } = await import('../lib/art.js');
 const { reasonToCheck } = await import('../lib/rules.js');
 after(closePool);
 
@@ -183,16 +185,21 @@ test('unknown pages give 404 with a way back', async () => {
   }
 });
 
-test('every page is under 30 KB with full-length reviews, and has no script', async () => {
+test('every first visit is under 30 KB with the font and full-length reviews, and has no script', async () => {
   const words = () => Array.from({ length: 160 }, () => Math.random().toString(36).slice(2, 7)).join(' ');
   for (let i = 0; i < 16; i++) await send('/api/reviews', review({ restaurantId: 3, comment: words() }));
   const { nextCursor } = await spot(3);
   for (const path of ['/', '/restaurant/3', `/restaurant/3?sort=newest&cursor=${nextCursor}`, '/review/3', '/privacy']) {
     const response = await get(path);
     const page = await response.text();
-    const size = gzipSync(page).length;
+    const size = gzipSync(page).length + statSync(new URL('../public/baloo2.woff2', import.meta.url)).size;
     assert.equal(response.status, 200);
     console.log(path.slice(0, 40), `${(size / 1024).toFixed(1)} KB`);
     assert.ok(size < 30 * 1024 && !/<script/i.test(page), path);
   }
+});
+
+test('the sky follows India time', () => {
+  const at = (time) => skyAt(new Date(`2026-12-27T${time}:00+05:30`));
+  assert.deepEqual(['04:59', '05:00', '10:00', '17:00', '19:00'].map(at), ['night', 'morning', 'day', 'evening', 'night']);
 });
